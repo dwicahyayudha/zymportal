@@ -212,8 +212,8 @@ table.compact tbody td{padding:14px 14px}
 .range{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500;background:#fff}
 .chart svg{width:100%;height:auto;display:block}
 .chart .grid-line{stroke:var(--line);stroke-width:1}
-.chart .axis{font-size:11px;fill:var(--muted)}
-.chart .dot{fill:#fff;stroke:var(--teal);stroke-width:2.5}
+.chart .axis{font-size:15px;fill:var(--muted)}
+.chart .dot{fill:#fff;stroke:var(--teal);stroke-width:3.2}
 .alerts{padding:22px 24px}
 .alerts-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .view-all{color:var(--blue);font-weight:600;font-size:13px}
@@ -488,13 +488,6 @@ const DATA = {
     { m:'+6588812349', co:'EduServices LLC',   sync:'Error',   used:'6.0 GB',  plan:'10 GB Plan', pct:60, over:false, up:'4 hrs ago',   name:'Priya Nair',   role:'Faculty' },
     { m:'+6588812350', co:'EduServices LLC',   sync:'Synced',  used:'3.3 GB',  plan:'15 GB Plan', pct:22, over:false, up:'12 mins ago', name:'Tom Alvarez',  role:'Admin' }
   ],
-  tenants: [
-    { name:'Acme Global Industries', id:'TEN-9082A', status:'Active',     lines:'4,520' },
-    { name:'Nexus Logistics',        id:'TEN-4412B', status:'Active',     lines:'850' },
-    { name:'Starlight Media Group',  id:'TEN-1193X', status:'Suspended',  lines:'1,200' },
-    { name:'Oasis Health Partners',  id:'TEN-8822C', status:'Onboarding', lines:'--' },
-    { name:'Vanguard Retail LLC',    id:'TEN-3301V', status:'Active',     lines:'3,115' }
-  ],
   lineGroups: [
     { co:'Acme Corp Logistics', count:'842 Lines', rows:[
       { m:'+6588812345', iccid:'8901260421234567890', type:'5G Esim', user:'Sarah Connor', dept:'Field Ops',  plan:'Unlimited 5G Pro', pi:'plan',  status:'Active' },
@@ -547,17 +540,8 @@ function pageDashboard(){
       '<div class="stat-value ' + (badgeTone === 'red' ? 'red' : '') + '">' + value + '</div>' +
     '</div>';
 
-  const alerts = [
-    { i:'signal', tone:'red',   t:'MNO Gateway Timeout',       d:'High latency detected connecting to primary MNO', w:'10 mins ago' },
-    { i:'db',     tone:'amber', t:'Database Capacity Warning', d:'Billing logs database cluster nearing 85% capacity', w:'45 mins ago' },
-    { i:'router', tone:'amber', t:'High Packet Loss',          d:'Node "Edge-Router-B" reporting 3% packet loss',    w:'2 hours ago' }
-  ].map(a =>
-    '<div class="alert-item"><div class="alert-ico ' + a.tone + '">' + ic(a.i,'ico-sm') + '</div><div>' +
-    '<div class="alert-title">' + a.t + '</div><div class="alert-desc">' + a.d + '</div>' +
-    '<div class="alert-time">' + a.w + '</div></div></div>').join('');
-
   const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const xs = [45,128,212,295,378,462,545];
+  const xs = [45,222,398,575,752,928,1105];
   const ys = [96,60,72,24,36,84,108];
   let line = 'M' + xs[0] + ',' + ys[0];
   for (let i = 1; i < xs.length; i++){
@@ -565,10 +549,10 @@ function pageDashboard(){
     line += ' C' + cx + ',' + ys[i-1] + ' ' + cx + ',' + ys[i] + ' ' + xs[i] + ',' + ys[i];
   }
   const gridLines = [0,60,120,180,240].map(y =>
-    '<line class="grid-line" x1="45" y1="' + y + '" x2="550" y2="' + y + '"/>' +
-    '<text class="axis" x="34" y="' + (y + 4) + '" text-anchor="end">' + (200 - y * 200 / 240) + '</text>').join('');
+    '<line class="grid-line" x1="45" y1="' + y + '" x2="1110" y2="' + y + '"/>' +
+    '<text class="axis" x="32" y="' + (y + 4) + '" text-anchor="end">' + (200 - y * 200 / 240) + '</text>').join('');
   const xLabels = days.map((d,i) => '<text class="axis" x="' + xs[i] + '" y="264" text-anchor="middle">' + d + '</text>').join('');
-  const dots = xs.map((x,i) => '<circle class="dot" cx="' + x + '" cy="' + ys[i] + '" r="4.5"/>').join('');
+  const dots = xs.map((x,i) => '<circle class="dot" cx="' + x + '" cy="' + ys[i] + '" r="6"/>').join('');
 
   return '' +
   '<div class="stat-grid cols-4">' +
@@ -577,29 +561,22 @@ function pageDashboard(){
     stat('wifi','',  '+8%','',  '30-Day Data Traffic','4.2 PB') +
     stat('warn','red','+2','red','System Alerts (24h)','7','alert') +
   '</div>' +
-  '<div class="dash-grid">' +
-    '<div class="card chart-card">' +
+  '<div class="card chart-card">' +
       '<div class="chart-head"><div>' +
         '<div class="section-title">Network Performance</div>' +
         '<div class="section-sub">Aggregate bandwidth usage over the last 7 days.</div>' +
       '</div>' +
       '<button class="range" data-act="toast" data-msg="Date range picker — not wired in this prototype">Last 7 Days' + ic('chevron','ico-sm') + '</button></div>' +
-      '<div class="chart"><svg viewBox="0 -14 560 292" role="img" aria-label="Bandwidth usage chart for the last 7 days">' +
+      '<div class="chart"><svg viewBox="0 -14 1120 292" role="img" aria-label="Bandwidth usage chart for the last 7 days">' +
         '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0%" stop-color="#3BB4BD" stop-opacity=".45"/>' +
           '<stop offset="100%" stop-color="#3BB4BD" stop-opacity=".04"/>' +
         '</linearGradient></defs>' +
         gridLines +
-        '<path d="' + line + ' L545,240 L45,240 Z" fill="url(#area)"/>' +
-        '<path d="' + line + '" fill="none" stroke="#3BB4BD" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="' + line + ' L1105,240 L45,240 Z" fill="url(#area)"/>' +
+        '<path d="' + line + '" fill="none" stroke="#3BB4BD" stroke-width="3.4" stroke-linecap="round"/>' +
         dots + xLabels +
       '</svg></div>' +
-    '</div>' +
-    '<div class="card alerts">' +
-      '<div class="alerts-head"><div class="section-title">Critical Alerts</div>' +
-      '<button class="view-all" data-act="go" data-to="usage">View All</button></div>' +
-      alerts +
-    '</div>' +
   '</div>';
 }
 
@@ -649,45 +626,6 @@ function pageUsage(){
       '<th>Voice &amp; SMS</th><th>Data Usage</th><th>Last Updated</th>' +
     '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
     pager('Showing 6 of 1,258 lines') +
-  '</div>';
-}
-
-function pageCorporate(){
-  const rows = DATA.tenants.map(t =>
-    '<tr>' +
-      '<td data-label="Company"><div class="avatar-cell"><span class="avatar-sq">' + t.name.charAt(0) + '</span>' +
-        '<button class="company-link" data-act="tenant" data-name="' + t.name + '" data-id="' + t.id + '" data-status="' + t.status + '" data-lines="' + t.lines + '">' + t.name + '</button></div></td>' +
-      '<td data-label="Company ID"><span class="cell-muted">' + t.id + '</span></td>' +
-      '<td data-label="Status">' + statusPill(t.status) + '</td>' +
-      '<td data-label="Linked Lines"><span class="num cell-strong">' + t.lines + '</span></td>' +
-      '<td data-label="Actions"><div class="row-actions"><button class="eye" aria-label="View ' + t.name + '" data-act="tenant" data-name="' + t.name + '" data-id="' + t.id + '" data-status="' + t.status + '" data-lines="' + t.lines + '">' + ic('eye','ico-sm') + '</button></div></td>' +
-    '</tr>').join('');
-
-  return '' +
-  '<div class="stat-grid cols-2">' +
-    '<div class="card stat" style="display:flex;align-items:center;justify-content:space-between;gap:20px">' +
-      '<div><div class="stat-label" style="text-align:center">Total Corporate Accounts</div>' +
-      '<div class="stat-value" style="font-size:42px;text-align:center">142</div></div>' +
-      '<div class="stat-icon" style="width:52px;height:52px;border-radius:50%">' + ic('building') + '</div>' +
-    '</div>' +
-    '<div class="card stat" style="display:flex;align-items:center;justify-content:space-between;gap:20px">' +
-      '<div><div class="stat-label" style="text-align:center">Active Corporates</div>' +
-      '<div class="stat-value" style="font-size:42px;color:var(--blue);text-align:center">128</div></div>' +
-      '<div class="stat-icon blue" style="width:52px;height:52px;border-radius:50%">' + ic('check') + '</div>' +
-    '</div>' +
-  '</div>' +
-  '<div class="toolbar">' +
-    '<div class="search">' + ic('search','ico-sm') + '<input placeholder="Search accounts, tenants..." aria-label="Search accounts"/></div>' +
-  '</div>' +
-  '<div class="panel">' +
-    '<div class="panel-head"><div class="panel-title">Tenant Directory</div>' +
-      '<button class="btn btn-ghost btn-sm" data-act="toast" data-msg="Filters — not wired in this prototype">' + ic('filter','ico-sm') + 'Filter</button>' +
-    '</div>' +
-    '<table><thead><tr>' +
-      '<th class="up">Company Name</th><th class="up">Company ID</th><th class="up">Status</th>' +
-      '<th class="up">Linked Lines</th><th class="up" style="text-align:right">Actions</th>' +
-    '</tr></thead><tbody>' + rows + '</tbody></table>' +
-    pager('Showing 5 of 142 accounts') +
   '</div>';
 }
 
@@ -745,7 +683,6 @@ function pageBilling(){
   return '' +
   '<div class="toolbar boxed">' +
     '<div class="search">' + ic('search','ico-sm') + '<input placeholder="Search bill" aria-label="Search bill"/></div>' +
-    '<button class="btn-icon" data-act="toast" data-msg="Billing period filter — not wired in this prototype" aria-label="Filter period">' + ic('chevron','ico-sm') + '</button>' +
   '</div>' +
   '<div class="panel">' +
     '<div class="group-head"><div class="group-name">' + ic('net','ico-sm') + 'Acme Corp Logistics</div></div>' +
@@ -770,8 +707,6 @@ function pageSettings(){
       '<div class="set-sub">This is how your name appears to other portal users.</div>' +
       '<div class="field"><label for="s-name">Full name</label><input id="s-name" value="Alex Morgan"/></div>' +
       '<div class="field"><label for="s-mail">Work email</label><input id="s-mail" value="alex.morgan@zym.co"/></div>' +
-      '<div class="field"><label for="s-role">Role</label><select id="s-role"><option>Platform Administrator</option><option>Billing Manager</option><option>Read-only Analyst</option></select></div>' +
-      '<div class="field"><label for="s-tz">Time zone</label><select id="s-tz"><option>(GMT+08:00) Singapore</option><option>(GMT+07:00) Jakarta</option><option>(GMT+00:00) London</option></select></div>' +
       '<div class="set-actions"><button class="btn btn-ghost btn-sm" data-act="toast" data-msg="Changes discarded">Cancel</button>' +
       '<button class="btn btn-primary btn-sm" data-act="toast" data-msg="Profile saved">Save changes</button></div>' +
     '</div>' +
@@ -779,17 +714,14 @@ function pageSettings(){
       '<div class="card set-card" style="margin-bottom:20px">' +
         '<div class="set-title">Notifications</div>' +
         '<div class="set-sub">Choose what reaches you and where.</div>' +
-        sw('n1', true,  'Critical network alerts', 'Gateway timeouts, packet loss, node outages') +
         sw('n2', true,  'Billing reminders', 'Sent 7 days before each invoice is due') +
         sw('n3', false, 'Weekly usage digest', 'A Monday summary of consumption across tenants') +
-        sw('n4', false, 'Provisioning updates', 'When a line changes status or plan') +
       '</div>' +
       '<div class="card set-card">' +
         '<div class="set-title">Security</div>' +
         '<div class="set-sub">Protect access to tenant and billing data.</div>' +
         '<div class="kv"><span>Two-factor authentication</span><b style="color:var(--blue)">Enabled</b></div>' +
         '<div class="kv"><span>Password last changed</span><b>14 March 2026</b></div>' +
-        '<div class="kv"><span>Active sessions</span><b>3 devices</b></div>' +
         '<div class="set-actions">' +
           '<button class="btn btn-ghost btn-sm" data-act="toast" data-msg="Signed out of 2 other devices">Sign out other devices</button>' +
           '<button class="btn btn-primary btn-sm" data-act="toast" data-msg="Password reset link sent to alex.morgan@zym.co">Change password</button>' +
@@ -808,7 +740,6 @@ function pageSettings(){
 const ROUTES = [
   { id:'dashboard', nav:'Dashboard', icon:'grid',     title:'System Overview',     sub:'Real-time metrics and network health status.',                   render:pageDashboard },
   { id:'usage',     nav:'Usage',     icon:'activity', title:'Usage Reports',       sub:'Monitor network data consumption and active lines across all corporates.', render:pageUsage },
-  { id:'corporate', nav:'Corporate', icon:'building', title:'Corporate Accounts',  sub:'Manage enterprise tenants and organizational hierarchy.',        render:pageCorporate },
   { id:'lines',     nav:'Lines',     icon:'sim',      title:'Provisioning & Lines',sub:'Manage network lines across all corporate.',                     render:pageLines },
   { id:'billing',   nav:'Billing',   icon:'card',     title:'Billing',             sub:'Manage billing across all corporates.',                          render:pageBilling },
   { id:'settings',  nav:'Settings',  icon:'gear',     title:'Settings',            sub:'Manage your profile, alerts, and account security.',             render:pageSettings }
@@ -845,20 +776,6 @@ function usageDetailModal(name, role, msisdn){
     '<div class="more-title">More</div>' +
     '<div class="more-grid">' + cell('IDD Ready','Free') + cell('Roam Ready','Free') + cell('Caller ID Display','Free') + '<div class="more-cell"></div></div>' +
     '<div class="modal-foot"><button class="btn btn-primary" data-act="toast" data-msg="Usage refreshed just now">' + ic('refresh','ico-sm') + 'Refresh</button></div>' +
-  '</div>';
-}
-
-function tenantModal(d){
-  return '<div class="modal narrow">' +
-    '<button class="modal-close" data-act="close" aria-label="Close">' + ic('x') + '</button>' +
-    '<div class="avatar-cell" style="margin-bottom:16px"><span class="avatar-sq" style="width:44px;height:44px;font-size:16px">' + d.name.charAt(0) + '</span>' +
-    '<div><div class="modal-h">' + d.name + '</div><div class="cell-muted">' + d.id + '</div></div></div>' +
-    '<div class="kv"><span>Status</span>' + statusPill(d.status) + '</div>' +
-    '<div class="kv"><span>Linked lines</span><b class="num">' + d.lines + '</b></div>' +
-    '<div class="kv"><span>Account manager</span><b>Alex Morgan</b></div>' +
-    '<div class="kv"><span>Contract renewal</span><b>31 Dec 2026</b></div>' +
-    '<div class="modal-foot"><button class="btn btn-ghost btn-sm" data-act="close">Close</button>' +
-    '<button class="btn btn-primary btn-sm" data-act="go" data-to="lines">View lines</button></div>' +
   '</div>';
 }
 
@@ -977,7 +894,6 @@ document.addEventListener('click', e => {
   const act = el.dataset.act;
 
   if (act === 'usage-detail') openModal(usageDetailModal(el.dataset.name, el.dataset.role, el.dataset.m));
-  else if (act === 'tenant') openModal(tenantModal(el.dataset));
   else if (act === 'pay') openModal(payModal(el.dataset.period, el.dataset.amount));
   else if (act === 'pay-confirm') { closeModal(); toast(el.dataset.period + ' invoice paid'); }
   else if (act === 'close') closeModal();
