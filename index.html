@@ -134,6 +134,7 @@ input,select{font:inherit;color:inherit}
   margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 .btn-ghost:hover{background:var(--grey-2)}
 .btn-sm{padding:8px 20px;font-size:13px;border-radius:8px}
+.btn-xs{padding:6px 13px;font-size:12.5px;border-radius:8px;gap:6px}
 .btn-disabled{background:var(--grey-2);color:var(--muted);cursor:not-allowed}
 .btn-icon{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--muted-strong)}
 .btn-icon:hover{background:var(--grey-2);color:var(--ink)}
@@ -292,6 +293,24 @@ table.compact tbody td{padding:14px 14px}
 @keyframes slide{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .scrim{display:none}
 
+
+/* ---------- payment success ---------- */
+.success-wrap{display:flex;justify-content:center}
+.success-card{max-width:560px;width:100%;padding:40px 40px 34px;text-align:center}
+.success-ico{width:74px;height:74px;border-radius:50%;background:rgba(59,180,189,.16);color:var(--teal);
+  display:grid;place-items:center;margin:0 auto 20px}
+.success-ico .ico{width:38px;height:38px;stroke-width:2}
+.success-title{font-size:26px;font-weight:700;letter-spacing:-.025em}
+.success-sub{color:var(--muted-strong);margin:8px 0 26px;font-size:14.5px}
+.success-box{background:var(--grey-1);border:1px solid var(--line);border-radius:12px;padding:4px 18px;text-align:left}
+.success-total{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding:15px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600}
+.success-total b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.success-actions{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+@media (max-width:640px){
+  .success-card{padding:30px 20px 26px}
+  .success-actions .btn{width:100%;justify-content:center}
+}
 
 /* ---------- login ---------- */
 .auth{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;
@@ -611,8 +630,11 @@ function pageUsage(){
     '</div>' +
   '</div>' +
   '<div class="toolbar">' +
-    '<div class="search">' + ic('search','ico-sm') + '<input placeholder="Search MSISDN, Users, or Tenants..." aria-label="Search usage"/></div>' +
-    '<button class="btn btn-primary" style="margin-left:auto" data-act="toast" data-msg="Export started — 12,450 rows queued">' + ic('download','ico-sm') + 'Export CSV</button>' +
+    '<div class="search">' + ic('search','ico-sm') + '<input placeholder="Search MSISDN..." aria-label="Search usage"/></div>' +
+    '<div style="display:flex;gap:10px;margin-left:auto;flex-wrap:wrap">' +
+      '<button class="btn btn-primary" data-act="toast" data-msg="CSV export started — 12,450 rows queued">' + ic('download','ico-sm') + 'Export CSV</button>' +
+      '<button class="btn btn-ghost" data-act="toast" data-msg="Excel export started — 12,450 rows queued">' + ic('download','ico-sm') + 'Export Excel</button>' +
+    '</div>' +
   '</div>' +
   '<div class="panel">' +
     '<div class="panel-head"><div class="panel-title">Detailed Line Usage</div>' +
@@ -650,6 +672,8 @@ function pageLines(){
 
   return '' +
   '<div class="toolbar boxed">' +
+    '<div class="search" style="max-width:300px">' + ic('search','ico-sm') +
+      '<input placeholder="Search MSISDN or name..." aria-label="Search lines"/></div>' +
     '<button class="select" data-act="toast" data-msg="Corporate filter — not wired in this prototype">' +
       '<span class="select-left">' + ic('building','ico-sm') + 'All Corporate</span>' + ic('chevron','ico-sm') +
     '</button>' +
@@ -694,6 +718,34 @@ function pageBilling(){
   '</div>';
 }
 
+let lastPayment = null;
+
+function pageSuccess(){
+  const d = lastPayment || { period:'June 2026', amount:'$1,200.00', ref:'ZYM-000000', date:'—' };
+  const row = (k, v) => '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>';
+  return '<div class="success-wrap"><div class="card success-card">' +
+    '<div class="success-ico">' + ic('check') + '</div>' +
+    '<div class="success-title">Payment successful</div>' +
+    '<p class="success-sub">The invoice has been settled. A receipt was sent to alex.morgan@zym.co.</p>' +
+    '<div class="success-box">' +
+      row('Billing period', d.period) +
+      row('Corporate account', 'Acme Corp Logistics') +
+      row('Active lines', '842') +
+      row('Payment method', 'Corporate account ···· 4417') +
+      row('Reference', d.ref) +
+      row('Paid on', d.date) +
+      '<div class="success-total"><span>Amount paid</span><b class="num">' + d.amount + '</b></div>' +
+    '</div>' +
+    '<div class="success-actions">' +
+      '<button class="btn btn-ghost" data-act="toast" data-msg="Receipt ' + d.ref + ' downloaded (sample)">' + ic('download','ico-sm') + 'Download receipt</button>' +
+      '<button class="btn btn-ghost" data-act="go" data-to="billing">Back to billing</button>' +
+      '<button class="btn btn-primary" data-act="go" data-to="dashboard">Back to Dashboard</button>' +
+    '</div>' +
+  '</div></div>';
+}
+
+let twoFactor = true;
+
 function pageSettings(){
   const sw = (id, on, title, desc) =>
     '<div class="switch-row"><div><div style="font-weight:600">' + title + '</div>' +
@@ -715,15 +767,21 @@ function pageSettings(){
         '<div class="set-title">Notifications</div>' +
         '<div class="set-sub">Choose what reaches you and where.</div>' +
         sw('n2', true,  'Billing reminders', 'Sent 7 days before each invoice is due') +
-        sw('n3', false, 'Weekly usage digest', 'A Monday summary of consumption across tenants') +
+        sw('n3', false, 'Usage alert', 'When a line approaches or exceeds its data allowance') +
       '</div>' +
       '<div class="card set-card">' +
         '<div class="set-title">Security</div>' +
         '<div class="set-sub">Protect access to tenant and billing data.</div>' +
-        '<div class="kv"><span>Two-factor authentication</span><b style="color:var(--blue)">Enabled</b></div>' +
+        '<div class="kv"><span>Two-factor authentication</span>' +
+          '<div style="display:flex;align-items:center;gap:12px">' +
+            (twoFactor
+              ? '<b style="color:var(--blue)">Enabled</b>' +
+                '<button class="btn btn-danger btn-xs" data-act="2fa-off">' + ic('shield','ico-xs') + 'Disable 2FA</button>'
+              : '<b style="color:var(--muted-strong)">Disabled</b>' +
+                '<button class="btn btn-primary btn-xs" data-act="2fa-on">' + ic('shield','ico-xs') + 'Enable 2FA</button>') +
+          '</div></div>' +
         '<div class="kv"><span>Password last changed</span><b>14 March 2026</b></div>' +
         '<div class="set-actions">' +
-          '<button class="btn btn-ghost btn-sm" data-act="toast" data-msg="Signed out of 2 other devices">Sign out other devices</button>' +
           '<button class="btn btn-primary btn-sm" data-act="toast" data-msg="Password reset link sent to alex.morgan@zym.co">Change password</button>' +
         '</div>' +
         '<div class="signout-row">' +
@@ -742,7 +800,8 @@ const ROUTES = [
   { id:'usage',     nav:'Usage',     icon:'activity', title:'Usage Reports',       sub:'Monitor network data consumption and active lines across all corporates.', render:pageUsage },
   { id:'lines',     nav:'Lines',     icon:'sim',      title:'Provisioning & Lines',sub:'Manage network lines across all corporate.',                     render:pageLines },
   { id:'billing',   nav:'Billing',   icon:'card',     title:'Billing',             sub:'Manage billing across all corporates.',                          render:pageBilling },
-  { id:'settings',  nav:'Settings',  icon:'gear',     title:'Settings',            sub:'Manage your profile, alerts, and account security.',             render:pageSettings }
+  { id:'settings',  nav:'Settings',  icon:'gear',     title:'Settings',            sub:'Manage your profile, alerts, and account security.',             render:pageSettings },
+  { id:'payment-success', hidden:true, activeNav:'billing', title:'Billing', sub:'Payment confirmation.', render:pageSuccess }
 ];
 
 /* ---------------- modals ---------------- */
@@ -776,6 +835,16 @@ function usageDetailModal(name, role, msisdn){
     '<div class="more-title">More</div>' +
     '<div class="more-grid">' + cell('IDD Ready','Free') + cell('Roam Ready','Free') + cell('Caller ID Display','Free') + '<div class="more-cell"></div></div>' +
     '<div class="modal-foot"><button class="btn btn-primary" data-act="toast" data-msg="Usage refreshed just now">' + ic('refresh','ico-sm') + 'Refresh</button></div>' +
+  '</div>';
+}
+
+function disable2faModal(){
+  return '<div class="modal narrow">' +
+    '<button class="modal-close" data-act="close" aria-label="Close">' + ic('x') + '</button>' +
+    '<div class="modal-h">Disable two-factor authentication?</div>' +
+    '<p class="modal-p">Your account will be protected by password only. Anyone with your password will be able to sign in.</p>' +
+    '<div class="modal-foot"><button class="btn btn-ghost btn-sm" data-act="close">Keep it on</button>' +
+    '<button class="btn btn-danger btn-sm" data-act="2fa-confirm">Disable 2FA</button></div>' +
   '</div>';
 }
 
@@ -820,7 +889,7 @@ document.getElementById('authMark').innerHTML = ic('signal');
 document.getElementById('pwToggle').innerHTML = ic('eye','ico-sm');
 document.querySelector('.signout').insertAdjacentHTML('afterbegin', ic('logout','ico-sm'));
 
-document.getElementById('nav').innerHTML = ROUTES.map(r =>
+document.getElementById('nav').innerHTML = ROUTES.filter(r => !r.hidden).map(r =>
   '<a class="nav-item" href="#/' + r.id + '" data-nav="' + r.id + '">' + ic(r.icon) + r.nav + '</a>').join('');
 
 function openModal(html){
@@ -879,7 +948,7 @@ function render(){
   document.title = route.title + ' — ZYM Portal';
   view.innerHTML = route.render();
   document.querySelectorAll('[data-nav]').forEach(a =>
-    a.classList.toggle('active', a.dataset.nav === route.id));
+    a.classList.toggle('active', a.dataset.nav === (route.activeNav || route.id)));
   document.body.classList.remove('nav-open');
   closeModal();
   window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
@@ -895,13 +964,28 @@ document.addEventListener('click', e => {
 
   if (act === 'usage-detail') openModal(usageDetailModal(el.dataset.name, el.dataset.role, el.dataset.m));
   else if (act === 'pay') openModal(payModal(el.dataset.period, el.dataset.amount));
-  else if (act === 'pay-confirm') { closeModal(); toast(el.dataset.period + ' invoice paid'); }
+  else if (act === 'pay-confirm') {
+    const period = el.dataset.period;
+    const bill = DATA.bills.find(b => b.period === period);
+    if (bill) bill.status = 'Paid';
+    lastPayment = {
+      period: period,
+      amount: bill ? bill.amount : '',
+      ref: 'ZYM-' + Math.floor(100000 + Math.random() * 899999),
+      date: new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })
+    };
+    closeModal();
+    location.hash = '#/payment-success';
+  }
   else if (act === 'close') closeModal();
   else if (act === 'go') location.hash = '#/' + el.dataset.to;
   else if (act === 'toast') toast(el.dataset.msg);
   else if (act === 'signin') signIn();
   else if (act === 'signout') signOut();
   else if (act === 'signout-confirm') openModal(signOutModal());
+  else if (act === '2fa-off') openModal(disable2faModal());
+  else if (act === '2fa-confirm'){ twoFactor = false; closeModal(); render(); toast('Two-factor authentication disabled'); }
+  else if (act === '2fa-on'){ twoFactor = true; render(); toast('Two-factor authentication enabled'); }
   else if (act === 'pw'){
     const inp = document.getElementById('authPass');
     const show = inp.type === 'password';
